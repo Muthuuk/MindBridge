@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindBridge - User guide</title><link rel="stylesheet" href="css/style.css">
+<style>:root{--brand:#1F3A5F;--brand-2:#2A9D8F;}</style></head>
+<body>
+<header class="top"><div><h1>🧠 MindBridge - User guide</h1><p>A safe AI agent for mental health and wellbeing support</p></div>
+<nav class="top-actions"><a class="btn3d gold" href="index.html">Open the app</a><a class="btn3d light" href="feedback.html">Give feedback</a></nav></header>
+<div class="page">
+<div class="banner"><b>Please read:</b> MindBridge is a research prototype for evaluation only. It is not a medical device, does not diagnose, and must not be used for real care decisions. If you are in crisis, call 999, NHS 111 (mental health option) or Samaritans on 116 123.</div>
+
+<h2>1. What the app does</h2>
+<p>MindBridge is an AI agent that supports people waiting for, or receiving, NHS Talking Therapies. It scores the PHQ-9 (mood) and GAD-7 (worry) questionnaires, runs a safety check on every answer and message, keeps a mood journal, estimates the chance of getting worse with an explainable model, suggests a stepped-care plan and gives clinicians a one-page summary with a FHIR record export.</p>
+<p><b>Who it is for:</b> clinicians and managers in mental health services, digital health teams, researchers and service users taking part in evaluation.</p>
+
+<h2>2. Quick start (five minutes)</h2>
+<div class="step"><div class="n">1</div><div>Open the app (index.html, or the GitHub Pages / Render link you were sent).</div></div><div class="step"><div class="n">2</div><div>Press <b>▶ Guided tour</b> and follow the eight steps. Example people (Sam and Alex) show every tool.</div></div><div class="step"><div class="n">3</div><div>Try the <b>Check-in</b> tool yourself with made-up answers, then open <b>Risk forecast</b> and <b>Care plan</b>.</div></div><div class="step"><div class="n">4</div><div>Watch the <b>Agent trace</b> on the right to see how the agent reached each answer.</div></div><div class="step"><div class="n">5</div><div>Press <b>Give feedback</b> and complete the form (about 8 minutes).</div></div>
+
+<h2>3. The tools, one by one</h2>
+<p>Each tool is a large 3D button at the top of the screen. Press it and the tool opens underneath. The <b>Agent trace</b> panel on the right shows each step the agent takes, so you can see how it reached its answer:</p>
+<ul><li><b>Perceive</b> - what information the agent read</li><li><b>Plan</b> - what it decided to do next</li><li><b>Act</b> - what it calculated or looked up</li><li><b>Check</b> - the safety rules it applied</li><li><b>Explain</b> - the reasons it gives you</li></ul>
+<h3>📝 Check-in</h3><p>The PHQ-9 (9 questions about mood) and GAD-7 (7 questions about worry), scored automatically. PHQ-9 of 10 or more, or GAD-7 of 8 or more, is the level at which NHS Talking Therapies usually offers treatment. Question 9 is always checked first.</p><p><b>Example:</b> Sam's answers give PHQ-9 = 17 (moderately severe) and GAD-7 = 14 (moderate), so the agent suggests Step 2 support.</p><h3>💬 Talk to the agent</h3><p>Type how you feel. The agent looks for crisis words first. If there are none, it finds themes (sleep, work, money and so on) and suggests a next step. It never gives a diagnosis or medicine advice.</p><p><b>Example:</b> 'I can't sleep because of work worries' gives the themes Sleep and Work and suggests sleep tips plus a check-in.</p><h3>📔 Mood journal</h3><p>Short daily notes get a mood score from -1 (very low) to +1 (very positive). Three falling scores in a row trigger a suggestion to re-check.</p><p><b>Example:</b> Three notes going from 'calm and hopeful' to 'alone and exhausted' produce a falling trend alert.</p><h3>📈 Risk forecast</h3><p>An explainable logistic-regression model estimates the chance of getting worse in the next eight weeks. Each bar shows how much one answer moved the result.</p><p><b>Example:</b> Sam's PHQ-9 of 17 adds +1.02 and keeping active takes away 0.40; overall risk is about 44%.</p><h3>🧭 Care plan</h3><p>A stepped-care suggestion (Step 1 self-help, Step 2 low-intensity, Step 3 high-intensity, or Urgent) with simple actions.</p><p><b>Example:</b> Step 2: self-refer to Talking Therapies, start guided self-help and check in weekly.</p><h3>🩺 Clinician summary</h3><p>A one-page table and a FHIR QuestionnaireResponse file that can be loaded into a clinical record.</p><p><b>Example:</b> Download the JSON file and open it to see each question and score.</p><h3>💷 ROI calculator</h3><p>Works out costs, savings, payback time and return on investment over three years.</p><p><b>Example:</b> With the example numbers: 117% ROI, payback about 14 months after go-live.</p>
+
+<h2>4. The Guided tour</h2>
+<p>Press <b>▶ Guided tour</b> at the top of the app. It runs example people through every tool, one step at a time, so you can see the full potential of the app without typing anything. Use <b>Next</b> and <b>Back</b> to move through it, and <b>Finish and give feedback</b> at the end.</p>
+
+<h2>5. Reading the results</h2>
+<p>Results use traffic-light colours: <span class="pill green">green</span> means routine, <span class="pill amber">amber</span> means action is suggested, and <span class="pill red">red</span> means urgent attention. Explanation bars show how much each piece of information moved the result: red bars push the score up and green bars push it down.</p>
+
+<h2>6. Safety and limits</h2>
+<ul><li>The agent does not diagnose, prescribe or replace a clinician. A person makes every decision.</li><li>Any sign of risk (PHQ-9 question 9 above zero or crisis words) stops the normal steps and shows urgent help.</li><li>The risk model uses illustrative weights; it must be re-fitted and validated on local data before real use.</li><li>The mood-journal scoring uses a simple word list and can miss sarcasm or unusual phrasing.</li><li>Not tested for children and young people.</li></ul>
+
+<h2>7. Privacy</h2>
+<p>Everything runs inside your web browser. The prototype has no database and sends no data to any server. When you close the page, the data is gone unless you exported a report. Do not enter real patient names or NHS numbers during evaluation.</p>
+
+<h2>8. Exporting a report</h2>
+<p>Press <b>Export report</b> to download an HTML summary of everything you ran. Open it in a browser and use <i>Print → Save as PDF</i> if you need a PDF. The report has a space for a clinician's signature, because a person always makes the final decision.</p>
+
+<h2>9. Running and hosting the app</h2>
+<p><b>On your own computer:</b> download the repository and open <code>index.html</code> in Chrome, Edge, Firefox or Safari. No installation is needed.</p>
+<p><b>Source code:</b> <a href="https://github.com/Muthuuk/mindbridge">github.com/Muthuuk/mindbridge</a>. To cite the software, use the DOI shown on the repository page (archived on Zenodo).</p>
+<p><b>On GitHub Pages:</b> in the repository go to <i>Settings → Pages</i>, choose <i>Deploy from a branch</i>, pick <code>main</code> and the root folder, then save. The app appears at <code>https://muthuuk.github.io/mindbridge/</code>.</p>
+<p><b>On Render.com:</b> create a new <i>Blueprint</i> and point it at the repository. The included <code>render.yaml</code> sets up a free static site.</p>
+<p><b>Model training (Python / Google Colab):</b> <a href="https://colab.research.google.com/github/Muthuuk/mindbridge/blob/main/notebooks/MindBridge_Colab.ipynb" target="_blank" rel="noopener">open the notebook in Google Colab</a> (free, runs in your browser), or run <code>python model/train_model.py</code> on your own computer. It shows how the model weights are fitted and checked.</p>
+
+<h2>10. Giving feedback</h2>
+<p>Press <b>Give feedback</b>. If your organisation has set up the Microsoft Form, it opens in a new tab; otherwise the built-in feedback page opens. The questions are the same in both. Your feedback is used to improve the app and is reported, without names, in the ABH 2027 study.</p>
+
+<h2>11. Frequently asked questions</h2>
+<h3>Is my data stored anywhere?</h3><p>No. Everything stays in your browser and disappears when you close the page.</p><h3>Why does the risk number change when I tick a box?</h3><p>Each tick adds or takes away points in the model; the bars show exactly how much.</p><h3>Can it be used with real patients?</h3><p>Not yet. It first needs the clinical safety case (DCB0129/DCB0160), a DPIA and the pilot described in the paper.</p>
+<p class="hint">Version 1.0.0 · Licence: MIT · Contact: muthu.ramachandran@forti5.tech</p>
+</div></body></html>

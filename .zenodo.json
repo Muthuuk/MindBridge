@@ -1,0 +1,30 @@
+{
+  "title": "MindBridge: A safe AI agent for mental health and wellbeing support (ABH 2027 research prototype)",
+  "description": "MindBridge is an AI agent that supports people waiting for, or receiving, NHS Talking Therapies. It scores the PHQ-9 (mood) and GAD-7 (worry) questionnaires, runs a safety check on every answer and message, keeps a mood journal, estimates the chance of getting worse with an explainable model, suggests a stepped-care plan and gives clinicians a one-page summary with a FHIR record export. Research prototype accompanying an ABH 2027 conference paper. Not a medical device.",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Ramachandran, Muthu",
+      "affiliation": "Forti5 Technologies Ltd; CAIDS, University of South Africa (UNISA)",
+      "orcid": "0000-0002-5303-3100"
+    }
+  ],
+  "keywords": [
+    "mental health",
+    "AI agent",
+    "PHQ-9",
+    "GAD-7",
+    "explainable AI",
+    "stepped care",
+    "ABH 2027"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Muthuuk/mindbridge",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

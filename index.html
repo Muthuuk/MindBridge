@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindBridge - A safe AI agent for mental health and wellbeing support</title>
+<meta name="description" content="A safe AI agent for mental health and wellbeing support. Research prototype for ABH 2027.">
+<link rel="stylesheet" href="css/style.css">
+<style>:root{--brand:#1F3A5F;--brand-2:#2A9D8F;}</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>🧠 MindBridge</h1>
+    <p>A safe AI agent for mental health and wellbeing support</p>
+  </div>
+  <nav class="top-actions" aria-label="Main actions">
+    <button class="btn3d gold" id="btnTour" type="button">▶ Guided tour</button>
+    <a class="btn3d light" href="guide.html">User guide</a>
+    <button class="btn3d light" id="btnFeedback" type="button">Give feedback</button>
+    <button class="btn3d light" id="btnReport" type="button">Export report</button>
+  </nav>
+</header>
+<div class="banner" role="note"><b>Research prototype.</b> MindBridge is a research prototype for evaluation only. It is not a medical device, does not diagnose, and must not be used for real care decisions. If you are in crisis, call 999, NHS 111 (mental health option) or Samaritans on 116 123.</div>
+<main class="layout">
+  <section aria-label="Tools">
+    <div class="tiles" id="tiles"></div>
+    <div id="panel" aria-live="polite"></div>
+  </section>
+  <aside class="trace card" aria-label="Agent trace">
+    <h2>Agent trace</h2>
+    <p class="hint">Every step the agent takes: Perceive, Plan, Act, Check and Explain.</p>
+    <div class="row"><button class="btn3d small light" id="btnClear" type="button">Clear</button></div>
+    <ul class="trace-list" id="trace"></ul>
+  </aside>
+</main>
+<div class="tour hidden" id="tour" role="dialog" aria-label="Guided tour"></div>
+<footer class="foot">MindBridge v1.0.0 · ABH 2027 research prototype · Forti5 Technologies Ltd and CAIDS, UNISA · Open-source (MIT licence) · <a href="https://github.com/Muthuuk/mindbridge">Source code</a> · <a href="https://colab.research.google.com/github/Muthuuk/mindbridge/blob/main/notebooks/MindBridge_Colab.ipynb" target="_blank" rel="noopener">Colab</a> · <a href="guide.html">User guide</a> · <a href="feedback.html">Feedback</a></footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
