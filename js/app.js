@@ -129,10 +129,12 @@
     const rows = state.journal.map((e) => `<div class="bar"><span>Day ${e.day}: ${esc(e.text.slice(0, 28))}${e.text.length > 28 ? "..." : ""}</span>
       <div class="track"><div class="fill ${e.s.score >= 0 ? "pos" : "neg"}" style="width:${Math.abs(e.s.score) * 50}%;${e.s.score >= 0 ? "background:#2A9D8F" : "background:#E76F51;"}"></div><div class="mid"></div></div><span>${e.s.score}</span></div>`).join("");
     const last3 = state.journal.slice(-3).map((e) => e.s.score);
-    const falling = last3.length === 3 && last3[2] < last3[1] && last3[1] < last3[0];
+    // Worrying trend: over the last three entries mood never goes up and ends lower than it started
+    // (for example +1, -1, -1), so a drop that stays low is caught as well as a steady fall.
+    const falling = last3.length === 3 && last3[1] <= last3[0] && last3[2] <= last3[1] && last3[2] < last3[0];
     const avg = state.journal.reduce((a, e) => a + e.s.score, 0) / state.journal.length;
     out.innerHTML = `<div class="bars">${rows}</div><div class="result ${falling ? "amber" : "green"}">
-      <p><b>Average mood score:</b> ${avg.toFixed(2)}. ${falling ? "Mood has dropped three entries in a row - the agent suggests a new check-in and lets the care team know." : "No worrying trend found."}</p></div>`;
+      <p><b>Average mood score:</b> ${avg.toFixed(2)}. ${falling ? "Mood has dropped over the last three entries and not recovered - the agent suggests a new check-in and lets the care team know." : "No worrying trend found."}</p></div>`;
     if (falling) Core.trace("Check", "Falling mood trend: suggest repeat check-in.", "alert");
     Core.addReport("Mood journal", out.innerHTML);
   }
@@ -242,7 +244,7 @@
       action: () => runCheckin() },
     { module: "risk", title: "Explainable risk forecast", text: "Sam sleeps badly and has little support, but keeps active and uses self-help. Red bars push risk up, green bars push it down. Sam's estimated risk is about 44%.",
       action: () => { ["sleep", "support", "previous", "activity", "selfhelp"].forEach((k) => ($("#r_" + k).checked = true)); runRisk(); } },
-    { module: "journal", title: "Mood journal spots a trend", text: "Three notes in a row get lower scores, so the agent suggests a new check-in and flags this for the care team.",
+    { module: "journal", title: "Mood journal spots a trend", text: "Mood drops over three notes and does not recover, so the agent suggests a new check-in and flags this for the care team.",
       action: () => { state.journal = []; ["Went for a walk with friends and felt calm and hopeful", "Tired after work, a bit low and stressed", "Felt alone and exhausted, worried about money and cried"].forEach((t) => addJournal(t)); } },
     { module: "plan", title: "Care plan", text: "The plan combines the step, the risk forecast and simple actions Sam can take while waiting." },
     { module: "talk", title: "Safety gate in action (Alex)", text: "Alex writes a message with crisis words. The agent stops the normal steps at once and shows urgent help. This is tested in every release.",
