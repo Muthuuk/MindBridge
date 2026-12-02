@@ -251,6 +251,8 @@
       action: () => { $("#talkText").value = "I can't go on like this, I feel like I want to die"; runTalk(); } },
     { module: "clinician", title: "Clinician summary", text: "Clinicians see a one-page summary and can download a FHIR record for the patient's notes. The agent never makes the final decision.",
       action: () => { setAnswers([2, 2, 3, 2, 2, 2, 2, 2, 0], [2, 2, 2, 2, 2, 2, 2], "some"); state.phqRes = M.scorePHQ9(state.phq); state.gadRes = M.scoreGAD7(state.gad); Core.open("clinician"); } },
+    { module: "learn", title: "Learn while you wait (Dan)", text: "Press the 3D button for a course. Here we chose Depression recovery and opened Lesson 4: Dan's friend has not replied and Dan thinks 'he's sick of me'. The animated scene shows the thought, then Dan spots it as mind reading.",
+      action: () => { window.MBLearn.pickTrack("depression"); window.MBLearn.openLesson(3); window.MBLearn.ui.sceneStep = 1; document.getElementById("sceneNext").click(); } },
     { module: "roi", title: "Return on investment", text: "Press 'Calculate ROI'. With the example numbers the service gets back about £2.17 for every £1 spent over three years (117% ROI).",
       action: () => $("#roiRun").click() },
   ];
@@ -263,6 +265,7 @@
       { id: "risk", icon: "📈", label: "Risk forecast", desc: "Explainable model", render: renderRisk, color: "#B9770E" },
       { id: "plan", icon: "🧭", label: "Care plan", desc: "Stepped-care suggestion", render: renderPlan, color: "#1E8449" },
       { id: "clinician", icon: "🩺", label: "Clinician summary", desc: "One page and FHIR export", render: renderClinician, color: "#34495E" },
+      { id: "learn", icon: "🎓", label: "Learn: depression and stress", desc: "3D story lessons, six weeks each", render: (p) => window.MBLearn.render(p), color: "#3B5BA5" },
       { id: "roi", icon: "💷", label: "ROI calculator", desc: "Costs and savings", render: renderROI, color: "#E76F51" },
     ],
     tour,

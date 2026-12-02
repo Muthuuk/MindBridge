@@ -24,6 +24,36 @@ assert.strictEqual(M.steppedCare(M.scorePHQ9([1,0,0,0,0,0,0,0,1]), gad, "some").
 const r = M.riskModel({ phq: 17, gad: 14, sleep: 1, support: 1, previous: 1, activity: 1, selfhelp: 1 });
 assert.ok(Math.abs(r.probability - 0.44) < 0.01, r.probability);
 assert.strictEqual(r.contributions.find((c) => c.id === "phq").value, 1.02);
+// Learn tool: lesson content is complete and every exercise can be scored
+const { TRACKS } = require("../js/lessons.js");
+const LX = require("../js/learn.js");
+["depression", "stress"].forEach((k) => {
+  const t = TRACKS[k];
+  assert.strictEqual(t.lessons.length, 6, k);
+  t.lessons.forEach((ls, i) => {
+    assert.strictEqual(ls.week, i + 1);
+    assert.ok(ls.scene.length >= 3 && ls.scene.every((s) => (s.say || s.think) && ["low", "flat", "ok", "good"].includes(s.mood)), ls.title);
+    assert.strictEqual(ls.check.options.filter((o) => o.ok).length, 1, ls.title + " check needs exactly one right answer");
+    const ex = ls.practice;
+    assert.ok(["sequence", "classify", "choice", "breathing", "plan"].includes(ex.type), ex.type);
+    if (ex.type === "classify") ex.items.forEach((it) => assert.ok(ex.categories.includes(it.a), it.t));
+    if (ex.type === "choice") assert.strictEqual(ex.options.filter((o) => o.ok).length, 1);
+    assert.ok(ls.takeaways.length >= 3);
+  });
+  assert.ok(t.lessons[0].fiveAreas, k + " lesson 1 needs a five areas map");
+});
+// scoring helpers
+const seq = TRACKS.depression.lessons[0].practice.items;
+assert.strictEqual(LX.checkSequence(seq, seq).allRight, true);
+assert.strictEqual(LX.checkSequence(seq.slice().reverse(), seq).right, 1); // only the middle step stays in place
+const cls = TRACKS.depression.lessons[3].practice.items;
+const perfect = Object.fromEntries(cls.map((it) => [it.t, it.a]));
+assert.strictEqual(LX.scoreClassify(cls, perfect).right, cls.length);
+assert.strictEqual(LX.scoreClassify(cls, {}).wrong.length, cls.length);
+let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+for (let n = 0; n < 50; n++) { const sh = LX.shuffledNotSorted(seq, rnd); assert.ok(!sh.every((x, i) => x === seq[i])); assert.deepStrictEqual(sh.slice().sort(), seq.slice().sort()); }
+assert.ok(LX.planText("My plan", [{ id: "a", label: "Keep" }], { a: ["Walk"] }).includes("  - Walk"));
+assert.ok(LX.planText("My plan", [{ id: "a", label: "Keep" }], {}).includes("116 123"));
 // Sentiment with negation
 assert.ok(M.sentiment("I feel calm and hopeful").score > 0);
 assert.ok(M.sentiment("not happy, very lonely and exhausted").score < 0);
