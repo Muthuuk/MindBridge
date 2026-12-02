@@ -96,7 +96,7 @@
   background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 48px),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 48px),color-mix(in srgb,var(--b) 25%,#fff)}
 .stage3d .actor{position:absolute;left:18%;bottom:34px;width:120px;transform:translateZ(40px);animation:bob 3s ease-in-out infinite}
 .stage3d .shadow{position:absolute;left:calc(18% + 22px);bottom:26px;width:76px;height:16px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(2px)}
-.stage3d .prop{position:absolute;left:44%;bottom:70px;font-size:3rem;transform:translateZ(80px);animation:spin 6s linear infinite;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.stage3d .prop{position:absolute;left:44%;bottom:70px;font-size:3rem;transform:translateZ(80px);animation:spin 3s ease-in-out infinite alternate;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
 .stage3d .bubble{position:absolute;right:4%;top:22px;width:46%;min-height:70px;background:#fff;border-radius:16px;padding:12px 14px;
   box-shadow:0 8px 20px rgba(0,0,0,.15);transform:translateZ(60px);font-size:.98rem;line-height:1.4}
 .stage3d .bubble.think{border-radius:40px;background:#f4f0ff;font-style:italic}
@@ -105,7 +105,7 @@
 .stage3d .bubble.think:after{border:0;width:14px;height:14px;border-radius:50%;background:#f4f0ff;left:-20px;bottom:6px}
 .stage3d .moodtag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.85);border-radius:10px;padding:2px 10px;font-size:.8rem}
 @keyframes bob{0%,100%{transform:translateZ(40px) translateY(0)}50%{transform:translateZ(40px) translateY(-6px)}}
-@keyframes spin{from{transform:translateZ(80px) rotateY(0)}to{transform:translateZ(80px) rotateY(360deg)}}
+@keyframes spin{from{transform:translateZ(80px) rotateY(-30deg) translateY(0)}to{transform:translateZ(80px) rotateY(30deg) translateY(-10px)}}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .five{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:10px;margin:12px 0;perspective:800px}
 .five div{border-radius:12px;padding:10px;background:#fff;border:2px solid var(--b);opacity:0;animation:pop .5s forwards;font-size:.9rem}
@@ -128,7 +128,7 @@
 
   /* character drawn in SVG; eyebrows, mouth and colour change with mood */
   const MOODS = {
-    low: { mouth: "M42 74 Q50 66 58 74", brow: "M36 44 L46 48 M64 44 L54 48", tone: "#8A9BB5", label: "Mood: low" },
+    low: { mouth: "M42 74 Q50 66 58 74", brow: "M36 48 L46 43 M64 48 L54 43", tone: "#8A9BB5", label: "Mood: low" },
     flat: { mouth: "M42 72 L58 72", brow: "M36 46 L46 46 M54 46 L64 46", tone: "#A7B4C8", label: "Mood: flat" },
     ok: { mouth: "M42 70 Q50 76 58 70", brow: "M36 45 L46 44 M54 44 L64 45", tone: "#7FB7A4", label: "Mood: a bit better" },
     good: { mouth: "M40 68 Q50 80 60 68", brow: "M36 43 L46 41 M54 41 L64 43", tone: "#E9C46A", label: "Mood: better" },
