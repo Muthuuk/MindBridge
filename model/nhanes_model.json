@@ -1,0 +1,163 @@
+{
+  "name": "NHANES symptom-impact model",
+  "source": "CDC NHANES August 2021-August 2023 (DPQ_L, DEMO_L, SLQ_L), public use files",
+  "trained": "2026-12-02",
+  "target": "Symptoms make work, home or relationships very or extremely difficult (NHANES DPQ100 >= 2)",
+  "b0": -3.8521,
+  "features": [
+    {
+      "id": "item1",
+      "label": "Little interest or pleasure",
+      "w": 0.5804,
+      "ref": 0.5979
+    },
+    {
+      "id": "item2",
+      "label": "Feeling down or hopeless",
+      "w": 0.3525,
+      "ref": 0.5945
+    },
+    {
+      "id": "item3",
+      "label": "Sleep problems",
+      "w": -0.0639,
+      "ref": 1.0023
+    },
+    {
+      "id": "item4",
+      "label": "Tired or little energy",
+      "w": 0.2392,
+      "ref": 1.112
+    },
+    {
+      "id": "item5",
+      "label": "Poor appetite or overeating",
+      "w": 0.142,
+      "ref": 0.6336
+    },
+    {
+      "id": "item6",
+      "label": "Feeling bad about yourself",
+      "w": 0.3603,
+      "ref": 0.5475
+    },
+    {
+      "id": "item7",
+      "label": "Trouble concentrating",
+      "w": 0.7838,
+      "ref": 0.5032
+    },
+    {
+      "id": "item8",
+      "label": "Moving or speaking slowly, or restless",
+      "w": 0.3164,
+      "ref": 0.2405
+    },
+    {
+      "id": "item9",
+      "label": "Thoughts of being better off dead",
+      "w": 0.0822,
+      "ref": 0.093
+    },
+    {
+      "id": "age10",
+      "label": "Age (per 10 years)",
+      "w": -0.1078,
+      "ref": 4.6386
+    },
+    {
+      "id": "female",
+      "label": "Female",
+      "w": 0.0036,
+      "ref": 0.5427
+    },
+    {
+      "id": "sleepdev",
+      "label": "Sleep away from 7-8 hours (per hour)",
+      "w": -0.1158,
+      "ref": 1.1591
+    }
+  ],
+  "metrics": {
+    "n_total": 4123,
+    "n_train": 2869,
+    "n_test": 1254,
+    "prevalence": 0.0626,
+    "auc_test": 0.929,
+    "brier_test": 0.041,
+    "calibration": [
+      {
+        "predicted": 0.004,
+        "observed": 0.0
+      },
+      {
+        "predicted": 0.007,
+        "observed": 0.0
+      },
+      {
+        "predicted": 0.013,
+        "observed": 0.004
+      },
+      {
+        "predicted": 0.036,
+        "observed": 0.022
+      },
+      {
+        "predicted": 0.277,
+        "observed": 0.247
+      }
+    ]
+  },
+  "phq_percent_below": [
+    0.0,
+    0.0,
+    17.7,
+    34.1,
+    47.3,
+    56.9,
+    64.5,
+    70.7,
+    75.4,
+    79.9,
+    83.4,
+    86.8,
+    89.6,
+    91.8,
+    93.1,
+    94.3,
+    95.5,
+    96.3,
+    97.1,
+    97.8,
+    98.3,
+    98.8,
+    99.2,
+    99.5,
+    99.7,
+    99.9,
+    100.0,
+    100.0
+  ],
+  "item_means": [
+    0.598,
+    0.594,
+    1.002,
+    1.112,
+    0.634,
+    0.547,
+    0.503,
+    0.24,
+    0.093
+  ],
+  "item_labels": [
+    "Little interest or pleasure",
+    "Feeling down or hopeless",
+    "Sleep problems",
+    "Tired or little energy",
+    "Poor appetite or overeating",
+    "Feeling bad about yourself",
+    "Trouble concentrating",
+    "Moving or speaking slowly, or restless",
+    "Thoughts of being better off dead"
+  ]
+}
