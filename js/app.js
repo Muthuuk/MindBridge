@@ -265,6 +265,7 @@
       { id: "risk", icon: "📈", label: "Risk forecast", desc: "Explainable model", render: renderRisk, color: "#B9770E" },
       { id: "plan", icon: "🧭", label: "Care plan", desc: "Stepped-care suggestion", render: renderPlan, color: "#1E8449" },
       { id: "clinician", icon: "🩺", label: "Clinician summary", desc: "One page and FHIR export", render: renderClinician, color: "#34495E" },
+      { id: "nhanes", icon: "📊", label: "Symptom analysis (open data)", desc: "Compare symptoms with 5,000+ adults", render: (p) => window.MBNhanes.render(p, state), color: "#6A4C93" },
       { id: "learn", icon: "🎓", label: "Learn: depression and stress", desc: "3D story lessons, six weeks each", render: (p) => window.MBLearn.render(p), color: "#3B5BA5" },
       { id: "roi", icon: "💷", label: "ROI calculator", desc: "Costs and savings", render: renderROI, color: "#E76F51" },
     ],

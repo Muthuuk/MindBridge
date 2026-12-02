@@ -1,0 +1,33 @@
+# Trains the MindBridge symptom-analysis model from public CDC NHANES data and saves the weights into the app.
+# Runs when the training script changes, on the 1st of each month, or by hand (Actions tab -> Run workflow).
+name: Train NHANES model
+on:
+  push:
+    branches: [main]
+    paths: ["model/train_nhanes.py", ".github/workflows/train-nhanes.yml"]
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install pandas numpy
+      - name: Test the training code on synthetic data
+        run: python tests/test_nhanes.py
+      - name: Download NHANES and train
+        run: python model/train_nhanes.py
+      - name: Save the trained model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add js/nhanes_model.js model/nhanes_model.json
+          git diff --cached --quiet || git commit -m "Update NHANES symptom model (automatic)"
+          git push

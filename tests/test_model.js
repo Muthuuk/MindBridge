@@ -24,6 +24,22 @@ assert.strictEqual(M.steppedCare(M.scorePHQ9([1,0,0,0,0,0,0,0,1]), gad, "some").
 const r = M.riskModel({ phq: 17, gad: 14, sleep: 1, support: 1, previous: 1, activity: 1, selfhelp: 1 });
 assert.ok(Math.abs(r.probability - 0.44) < 0.01, r.probability);
 assert.strictEqual(r.contributions.find((c) => c.id === "phq").value, 1.02);
+// Symptom analysis (NHANES): explainable maths with a small hand-made model
+const NH = require("../js/nhanes.js");
+const fake = { b0: -2, item_labels: Array.from({ length: 9 }, (_, i) => "S" + (i + 1)), item_means: Array(9).fill(0.5),
+  phq_percent_below: Array.from({ length: 28 }, (_, t) => Math.min(100, t * 4)),
+  features: Array.from({ length: 9 }, (_, i) => ({ id: "item" + (i + 1), label: "S" + (i + 1), w: 0.3, ref: 0.5 }))
+    .concat([{ id: "age10", label: "Age", w: 0, ref: 4.8 }, { id: "female", label: "Female", w: 0.2, ref: 0.52 }, { id: "sleepdev", label: "Sleep", w: 0.1, ref: 1 }]) };
+const avg = NH.analyse(Array(9).fill(0.5), 48, "unstated", 8.5, fake);
+assert.ok(Math.abs(avg.probability - 1 / (1 + Math.exp(2))) < 1e-9, "the average adult gets exactly the baseline");
+const sam = NH.analyse([2, 2, 3, 2, 2, 2, 2, 2, 0], 34, "unstated", 5.5, fake);
+assert.ok(sam.probability > avg.probability);
+assert.strictEqual(sam.percentile, 68); // total 17 -> 17*4
+assert.strictEqual(sam.standOut[0].label, "S3"); // sleep item scored 3, the biggest gap
+assert.strictEqual(NH.inputs(Array(9).fill(0), 30, "female", 7.5, fake).female, 1);
+assert.strictEqual(NH.percentile(40, fake), 100); // totals are capped at 27
+const realModel = require("../js/nhanes_model.js");
+if (realModel) { assert.strictEqual(realModel.features.length, 12); assert.strictEqual(realModel.phq_percent_below.length, 28); }
 // Learn tool: lesson content is complete and every exercise can be scored
 const { TRACKS } = require("../js/lessons.js");
 const LX = require("../js/learn.js");
