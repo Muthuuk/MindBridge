@@ -48,4 +48,16 @@
 <h2>11. Frequently asked questions</h2>
 <h3>Is my data stored anywhere?</h3><p>No. Everything stays in your browser and disappears when you close the page.</p><h3>Why does the risk number change when I tick a box?</h3><p>Each tick adds or takes away points in the model; the bars show exactly how much.</p><h3>Can it be used with real patients?</h3><p>Not yet. It first needs the clinical safety case (DCB0129/DCB0160), a DPIA and the pilot described in the paper.</p>
 <p class="hint">Version 1.0.0 · Licence: MIT · Contact: muthu.ramachandran@forti5.tech</p>
-</div></body></html>
+</div><!-- Anonymous usage counting with GoatCounter (goatcounter.com): page visits and button clicks for this app,
+     with no cookies and no personal data. Visits are counted as "mindbridge/home" and clicks as "mindbridge/click/<button label>". -->
+<script>
+  window.goatcounter = { path: function (p) { return "mindbridge" + (p === "/" || p === "/index.html" ? "/home" : p); } };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button, a");
+    if (!b || !window.goatcounter || !window.goatcounter.count) return;
+    var t = (b.innerText || b.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (t) window.goatcounter.count({ path: "mindbridge/click/" + t, title: t, event: true });
+  });
+</script>
+<script data-goatcounter="https://muthu-ai-apps.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
