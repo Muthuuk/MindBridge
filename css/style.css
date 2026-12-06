@@ -135,3 +135,8 @@ footer.foot { padding: 16px 24px; color: var(--muted); font-size: .85rem; border
 .step .n { width: 44px; height: 44px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 700;
   display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
 @media print { header.top .top-actions, .tour, aside.trace, .tiles { display: none; } main.layout { display: block; } }
+
+/* "What are PHQ-9 and GAD-7?" explanation panel on the check-in */
+details.whatis { background: rgba(36, 113, 163, 0.08); border-radius: 10px; padding: 8px 12px; margin: 8px 0 12px; }
+details.whatis summary { cursor: pointer; font-weight: 700; }
+details.whatis p { margin: 6px 0; }

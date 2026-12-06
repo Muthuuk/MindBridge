@@ -53,6 +53,32 @@
     return { total, band, caseness: total >= 8 };
   }
 
+  /** Plain-language names and explanations of the two questionnaires, shown to patients
+   *  wherever a score appears so that nobody sees "PHQ-9" without knowing what it means. */
+  const INSTRUMENTS = {
+    phq: {
+      short: "PHQ-9", full: "Patient Health Questionnaire", plain: "Mood check", measures: "low mood (depression)",
+      max: 27, items: 9,
+      about: "It has 9 questions about how you have been feeling over the last 2 weeks, such as interest in doing things, sleep, energy, appetite and concentration. Each answer scores 0 (not at all) to 3 (nearly every day), giving a total from 0 to 27.",
+      bands: "0-4 minimal, 5-9 mild, 10-14 moderate, 15-19 moderately severe, 20-27 severe",
+    },
+    gad: {
+      short: "GAD-7", full: "Generalised Anxiety Disorder questionnaire", plain: "Anxiety check", measures: "anxiety and worry",
+      max: 21, items: 7,
+      about: "It has 7 questions about how you have been feeling over the last 2 weeks, such as feeling nervous, not being able to stop worrying, restlessness and irritability. Each answer scores 0 to 3, giving a total from 0 to 21.",
+      bands: "0-4 minimal, 5-9 mild, 10-14 moderate, 15-21 severe",
+    },
+  };
+
+  /** One plain sentence explaining a score to a patient, e.g. "Your mood score (PHQ-9, Patient Health
+   *  Questionnaire) is 12 out of 27. This suggests moderate low mood (depression) over the past two weeks." */
+  function explainScore(kind, res) {
+    const i = INSTRUMENTS[kind];
+    const word = kind === "phq" ? "mood" : "anxiety";
+    const level = res.band.toLowerCase();
+    return `Your ${word} score (${i.short}, ${i.full}) is ${res.total} out of ${i.max}. This suggests ${level} ${i.measures} over the past two weeks.`;
+  }
+
   // Words and phrases that make the agent stop and show urgent help straight away.
   const CRISIS_PHRASES = [
     "kill myself", "end my life", "suicide", "suicidal", "want to die", "better off dead", "hurt myself",
@@ -156,7 +182,7 @@
     };
   }
 
-  const api = { ANSWERS, PHQ9, GAD7, scorePHQ9, scoreGAD7, crisisCheck, HELP_UK, steppedCare, RISK_MODEL, riskModel, sentiment, toFHIR };
+  const api = { ANSWERS, PHQ9, GAD7, INSTRUMENTS, explainScore, scorePHQ9, scoreGAD7, crisisCheck, HELP_UK, steppedCare, RISK_MODEL, riskModel, sentiment, toFHIR };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.MBModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -77,3 +77,9 @@ assert.ok(M.sentiment("not happy, very lonely and exhausted").score < 0);
 assert.strictEqual(M.toFHIR(Array(9).fill(0), Array(7).fill(0)).item.length, 16);
 
 console.log("MindBridge: all model tests passed");
+// Plain-language explanations of the questionnaires (full names shown to patients)
+assert.strictEqual(M.INSTRUMENTS.phq.full, "Patient Health Questionnaire");
+assert.strictEqual(M.INSTRUMENTS.gad.full, "Generalised Anxiety Disorder questionnaire");
+assert.strictEqual(M.explainScore("phq", M.scorePHQ9([2,1,1,1,1,1,1,1,0])),
+  "Your mood score (PHQ-9, Patient Health Questionnaire) is 9 out of 27. This suggests mild low mood (depression) over the past two weeks.");
+assert.ok(M.explainScore("gad", M.scoreGAD7([2,2,2,2,2,2,2])).includes("moderate anxiety and worry"));

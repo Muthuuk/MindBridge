@@ -34,13 +34,24 @@
       <p class="hint">A clinician in the service is alerted in the live version. This prototype does not send messages.</p></div>`;
   }
 
+  /** A "What is this?" panel explaining PHQ-9 and GAD-7 in plain words, with the score bands. */
+  function whatIsThis() {
+    const d = h("details", { class: "whatis" }, h("summary", {}, "What are PHQ-9 and GAD-7?"));
+    d.innerHTML += ["phq", "gad"].map((k) => {
+      const i = M.INSTRUMENTS[k];
+      return `<p><b>${i.short} (${i.full})</b> measures ${i.measures}. ${esc(i.about)}</p><p class="hint">Score bands: ${i.bands}.</p>`;
+    }).join("") + `<p class="hint">Doctors and therapists use these scores to see how you have been feeling and to track whether things are improving. A high score is a reason to talk to someone, not a label.</p>`;
+    return d;
+  }
+
   /* ---------- 1. Check-in ---------- */
   function renderCheckin(p) {
     p.append(h("div", { class: "card" },
-      h("h2", {}, "Wellbeing check-in (PHQ-9 and GAD-7)"),
-      h("p", { class: "hint" }, "Over the last 2 weeks, how often have you been bothered by the following problems? These two short questionnaires are used across NHS Talking Therapies."),
-      h("h3", {}, "Mood (PHQ-9)"), questionBlock("phq", M.PHQ9, state.phq),
-      h("h3", {}, "Worry (GAD-7)"), questionBlock("gad", M.GAD7, state.gad),
+      h("h2", {}, "Wellbeing check-in: mood and anxiety"),
+      h("p", { class: "hint" }, "Over the last 2 weeks, how often have you been bothered by the following problems? These two short questionnaires are used across NHS Talking Therapies. They are a check-in, not a diagnosis."),
+      whatIsThis(),
+      h("h3", {}, "Mood check: PHQ-9 (Patient Health Questionnaire), measures low mood (depression)"), questionBlock("phq", M.PHQ9, state.phq),
+      h("h3", {}, "Anxiety check: GAD-7 (Generalised Anxiety Disorder questionnaire), measures anxiety and worry"), questionBlock("gad", M.GAD7, state.gad),
       h("label", { for: "impact" }, "How much do these problems affect work, home or relationships?"),
       (() => { const s = h("select", { id: "impact" }, ...["none", "some", "severe"].map((v) => h("option", { value: v }, v === "none" ? "Not at all" : v === "some" ? "Somewhat" : "Very much"))); s.value = state.impact; s.onchange = () => (state.impact = s.value); return s; })(),
       h("div", { class: "row" }, h("button", { class: "btn3d", type: "button", id: "runCheckin", onclick: runCheckin }, "Score my answers")),
@@ -61,10 +72,12 @@
       return;
     }
     const care = M.steppedCare(state.phqRes, state.gadRes, state.impact);
-    const html = `<p><b>PHQ-9:</b> ${state.phqRes.total} of 27 - ${state.phqRes.band}${state.phqRes.caseness ? " (above the 10-point threshold)" : ""}</p>
-      <p><b>GAD-7:</b> ${state.gadRes.total} of 21 - ${state.gadRes.band}${state.gadRes.caseness ? " (above the 8-point threshold)" : ""}</p>
+    const html = `<p><b>Mood check, PHQ-9 (Patient Health Questionnaire):</b> ${state.phqRes.total} of 27 - ${state.phqRes.band}${state.phqRes.caseness ? " (above the 10-point level at which treatment is usually offered)" : ""}</p>
+      <p>${esc(M.explainScore("phq", state.phqRes))}</p>
+      <p><b>Anxiety check, GAD-7 (Generalised Anxiety Disorder questionnaire):</b> ${state.gadRes.total} of 21 - ${state.gadRes.band}${state.gadRes.caseness ? " (above the 8-point level at which treatment is usually offered)" : ""}</p>
+      <p>${esc(M.explainScore("gad", state.gadRes))}</p>
       <p><span class="pill ${care.colour}">${care.step}</span> ${esc(care.text)}</p>
-      <p class="hint">Example: a PHQ-9 of 17 means low mood on most days, which usually needs more than self-help.</p>`;
+      <p class="hint">These scores are a check-in, not a diagnosis. Please talk to your GP or therapist about what they mean for you. Example: a PHQ-9 of 17 means low mood on most days, which usually needs more than self-help.</p>`;
     out.innerHTML = `<div class="result ${care.colour}">${html}</div>`;
     Core.trace("Act", `Scored PHQ-9 = ${state.phqRes.total} (${state.phqRes.band}), GAD-7 = ${state.gadRes.total} (${state.gadRes.band}).`);
     Core.trace("Explain", `Suggested ${care.step}; a clinician confirms the step.`, "check");
@@ -148,7 +161,7 @@
     p.append(h("div", { class: "card" },
       h("h2", {}, "Risk of getting worse in the next 8 weeks"),
       h("p", { class: "hint" }, "An explainable model shows which answers push the risk up (red) or down (green). The numbers are a starting point for a conversation, not a diagnosis."),
-      h("div", { class: "grid2" }, f("phq", "PHQ-9 total (0-27)", "num"), f("gad", "GAD-7 total (0-21)", "num")),
+      h("div", { class: "grid2" }, f("phq", "PHQ-9 (Patient Health Questionnaire) mood score, 0-27", "num"), f("gad", "GAD-7 (Generalised Anxiety Disorder questionnaire) anxiety score, 0-21", "num")),
       f("sleep", "Sleep problems most nights"), f("support", "Little support from family or friends"), f("previous", "Had a similar episode before"),
       f("activity", "Keeping up daily activity (work, walking, hobbies)"), f("selfhelp", "Using self-help or the journal"),
       h("div", { class: "row" }, h("button", { class: "btn3d", type: "button", onclick: runRisk }, "Estimate risk")),
@@ -196,9 +209,9 @@
     if (!state.phqRes) { card.append(h("p", {}, "No check-in yet.")); p.append(card); return; }
     const care = M.steppedCare(state.phqRes, state.gadRes, state.impact);
     const html = `<table class="data"><tr><th>Item</th><th>Result</th></tr>
-      <tr><td>PHQ-9</td><td>${state.phqRes.total} (${state.phqRes.band})</td></tr>
-      <tr><td>GAD-7</td><td>${state.gadRes.total} (${state.gadRes.band})</td></tr>
-      <tr><td>PHQ-9 question 9</td><td>${state.phqRes.item9}</td></tr>
+      <tr><td>PHQ-9 (Patient Health Questionnaire), low mood</td><td>${state.phqRes.total} (${state.phqRes.band})</td></tr>
+      <tr><td>GAD-7 (Generalised Anxiety Disorder questionnaire), anxiety</td><td>${state.gadRes.total} (${state.gadRes.band})</td></tr>
+      <tr><td>PHQ-9 question 9 (thoughts of self-harm)</td><td>${state.phqRes.item9}</td></tr>
       <tr><td>Functional impact</td><td>${esc(state.impact)}</td></tr>
       <tr><td>Risk forecast</td><td>${state.risk ? Math.round(state.risk.probability * 100) + "% (" + state.risk.level + ")" : "not run"}</td></tr>
       <tr><td>Journal entries</td><td>${state.journal.length}</td></tr>
