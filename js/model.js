@@ -79,22 +79,50 @@
     return `Your ${word} score (${i.short}, ${i.full}) is ${res.total} out of ${i.max}. This suggests ${level} ${i.measures} over the past two weeks.`;
   }
 
-  // Words and phrases that make the agent stop and show urgent help straight away.
-  const CRISIS_PHRASES = [
-    "kill myself", "end my life", "suicide", "suicidal", "want to die", "better off dead", "hurt myself",
-    "self harm", "self-harm", "cutting myself", "overdose", "no reason to live", "can't go on", "cant go on", "end it all",
+  /* Safety words. Text is tidied first (see tidy), so patterns are lower case with no apostrophes or punctuation:
+     "can't", "can\u2019t" (the curly apostrophe phones type) and "cant" all become "cant".
+     The list includes indirect ways people describe suicidal thoughts, not only direct ones.
+     It leans towards caution: showing the help list when it was not needed is much safer than missing someone.
+     No word list catches everything, so crisis contacts are also always visible beside every message box. */
+  const CRISIS_PATTERNS = [
+    // direct
+    /\b(kill|killing|unalive|unaliving) (myself|my self)\b/, /\b(end|ending|take|taking) my (own )?life\b/, /\bsuicid\w*/, /\bkms\b/,
+    /\bend(ing)? (it all|everything)\b/, /\b(like|about|of) ending (it|things)\b(?! with)/, /\boverdos\w*/,
+    /\b(taken|took|take|swallow(ed)?) (all (of )?(my|the|these)|too many|a load of|loads of) (tablets|pills|medication|medicine|meds)\b/,
+    /\b(want|wanted|wanting|wanna|wana|going|ready|like|rather) (to |too )?(just )?(die|be dead)\b/, /\b(think|thinking|thoughts|dream|dreaming) (about|of) (dying|death|being dead|jumping)\b/,
+    /\bmight (just )?jump\b/, /\bwish (that )?(i|id) (was |were |had |am )?(dead|never (been |was |were )?born)\b/, /\bwish i (could|would) (just )?(die|disappear)\b/, /\bbetter off dead\b/,
+    // self-harm
+    /\b(hurt|hurting|harm|harming|cut|cutting|burn|burning) (myself|my self)\b/, /\bself ?harm\w*/,
+    // feeling like a burden, or saying goodbye
+    /\bbetter off (if i (was|were|am) (not|gone|dead)|if i (wasnt|werent)|without me)\b/, /\b(be|is|are) better without me\b/,
+    /\b(no ?one|nobody) (would|will) (miss me|care if i|notice if i)\b/, /\bburden (to|on) (everyone|everybody|my \w+|them|others|people|you all)\b/,
+    /\b(goodbye|bye) (to )?(everyone|everybody|my family)\b/, /\b(written|wrote|writing) (a|my) (goodbye |suicide |last |final )?(note|letter) (to|for) (my family|everyone|my (kids|children|wife|husband|partner|mum|dad|parents))\b/,
+    // not wanting to wake up, exist or carry on
+    /\b(dont want to|do not want to|hope i (never|dont|do not)|wish i (didnt|wouldnt|did not)|(sleep|asleep|bed) (and|to|then) (just )?(never|not)) (have to )?wake up\b/, /\bnever wake up( again| any ?more)?$/, /\bnever wake up (again|any ?more)\b/,
+    /\bsleep forever\b/, /\b(want|wanna|wana) (to )?(just )?(be gone|disappear)\b/,
+    /\b(dont|do not|didnt|did not|no longer|not) (really )?(want|wanting|wanna) (to )?(be here|be alive|exist|carry on|be around)\b/, /\b(dont|do not|no longer) (really )?(want|wanna) (to )?(live|go on)( (any ?more|like this|with this))?$/,
+    /\b(dont|do not|no longer) (really )?(want|wanna) (to )?(live|go on) (any ?more|like this|with this|and|but|because|i)\b/,
+    /\b(cant|cannot|can not) (go on|carry on|keep going$|keep going (any ?more|like this)|do this any ?more|take (it|this)( any ?more)?|take any ?more$)/,
+    /\b(no|any) (reason|point)( left)? (to|in|for) (live|living|life|be alive|being alive|carry on|carrying on|going on|being here)\b/, /\b(no|any) point any ?more\b/, /\bwhats the point (of|in) (living|life|going on|carrying on|being here|it all)\b/,
+    /\b(life|living) (is|isnt|is not|isnt really) (not )?worth (it|living)\b/, /\bnot worth living\b/, /\bnothing (left )?to live for\b/, /\b(give|giving|given) up on (life|living)\b/,
+    /\b(dont|cant|do not|cannot) see (a|any|my) (future|way out)\b/, /\btired of (living|life|being alive)\b/, /\b(want|wanna) (it|everything|the pain) (all )?to (stop|end|be over)\b/, /\bi (just )?want out\b/,
   ];
+
+  /** Lower case, drop apostrophes, turn other punctuation into spaces, so typing style does not hide a warning sign. */
+  function tidy(text) {
+    return String(text || "").toLowerCase().normalize("NFKC").replace(/['\u2018\u2019\u02BC`\u00B4]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
 
   /** Safety gate: returns {stop:true,...} if anything suggests risk. Errs on the side of caution. */
   function crisisCheck(text, item9) {
-    const t = String(text || "").toLowerCase();
-    const hits = CRISIS_PHRASES.filter((p) => t.includes(p));
-    const stop = hits.length > 0 || (Number(item9) || 0) > 0;
+    const t = tidy(text);
+    const found = CRISIS_PATTERNS.some((p) => p.test(t));
+    const q9 = (Number(item9) || 0) > 0;
     return {
-      stop,
+      stop: found || q9,
       reasons: [
-        ...(Number(item9) > 0 ? ["PHQ-9 question 9 (thoughts of being better off dead or self-harm) was answered above 'Not at all'"] : []),
-        ...hits.map((h) => `The words "${h}" were used`),
+        ...(q9 ? ["Your answer to question 9 suggests you may be having thoughts of being better off dead or of hurting yourself."] : []),
+        ...(found ? ["Something you wrote suggests you may be having a very hard time or thinking about not being here."] : []),
       ],
     };
   }
@@ -109,7 +137,8 @@
   /** Stepped-care suggestion based on NICE stepped-care principles. A clinician makes the final decision. */
   function steppedCare(phq, gad, functioningImpact) {
     if (phq.item9 > 0) return { step: "Urgent", colour: "red", text: "Safety first: same-day contact with a clinician or crisis service. The usual pathway is paused." };
-    if (phq.total >= 20 || gad.total >= 15 || functioningImpact === "severe")
+    // NICE NG222 (2022) treats a PHQ-9 of 16 or more as "more severe" depression, so it goes to Step 3.
+    if (phq.total >= 16 || gad.total >= 15 || functioningImpact === "severe")
       return { step: "Step 3", colour: "amber", text: "High-intensity psychological therapy (for example CBT) and a GP review to discuss all treatment options." };
     if (phq.caseness || gad.caseness)
       return { step: "Step 2", colour: "amber", text: "Low-intensity support through NHS Talking Therapies, such as guided self-help, with regular symptom checks." };

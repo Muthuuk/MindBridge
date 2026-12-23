@@ -29,9 +29,19 @@
     const why = reasons.map((r) => `<li>${esc(r)}</li>`).join("");
     return `<div class="result red" role="alert"><span class="pill red">Safety first</span>
       <h3>Please talk to someone now</h3>
-      <p>The agent has paused the normal steps because:</p><ul>${why}</ul>
+      <p>You deserve support, and you do not have to manage this alone. The agent has paused the normal steps because:</p><ul>${why}</ul>
       <p>If you are in danger, get help straight away:</p><ul>${list}</ul>
-      <p class="hint">A clinician in the service is alerted in the live version. This prototype does not send messages.</p></div>`;
+      <p><b>This tool does not alert anyone.</b> No one has seen what you wrote, so please contact one of these services, or someone you trust, now.</p></div>`;
+  }
+
+  /** If question 9 of the last check-in was above zero, keep the help list at the top of later tools too. */
+  function urgentFirst(p) {
+    if (state.phqRes && state.phqRes.item9 > 0) p.append(h("div", { html: helpBox(M.crisisCheck("", state.phqRes.item9).reasons) }));
+  }
+
+  /** Crisis contacts shown beside every message box all the time, because no word check can catch everything. */
+  function alwaysHelp() {
+    return h("div", { class: "result amber", role: "note", html: `<b>Need help now?</b> ${M.HELP_UK.map((x) => `<b>${esc(x.name)}:</b> ${esc(x.how)}`).join(". ")}. No one reads what you type here.` });
   }
 
   /** A "What is this?" panel explaining PHQ-9 and GAD-7 in plain words, with the score bands. */
@@ -89,6 +99,7 @@
     p.append(h("div", { class: "card" },
       h("h2", {}, "How are you feeling today?"),
       h("p", { class: "hint" }, "Write a few words. The agent checks for safety words first, then picks a helpful next step. It does not give diagnoses or medicine advice."),
+      alwaysHelp(),
       h("textarea", { id: "talkText", "aria-label": "How are you feeling", placeholder: "For example: I have been really worried about work and I can't sleep." }),
       h("div", { class: "row" }, h("button", { class: "btn3d", type: "button", onclick: runTalk }, "Send to agent")),
       h("div", { id: "talkOut" })));
@@ -119,6 +130,7 @@
     p.append(h("div", { class: "card" },
       h("h2", {}, "Mood journal"),
       h("p", { class: "hint" }, "Short daily notes help spot changes early, for example while waiting for therapy. Entries stay on this device."),
+      alwaysHelp(),
       h("label", { for: "jText" }, "Today's note"),
       h("textarea", { id: "jText", placeholder: "Went for a walk with a friend and felt a bit calmer." }),
       h("div", { class: "row" }, h("button", { class: "btn3d", type: "button", onclick: addJournal }, "Add entry")),
@@ -129,7 +141,7 @@
     const text = typeof textArg === "string" ? textArg : $("#jText").value;
     if (!text.trim()) return;
     const safe = M.crisisCheck(text, 0);
-    if (safe.stop) { $("#jOut").innerHTML = helpBox(safe.reasons); Core.trace("Check", "Safety words found in journal.", "alert"); return; }
+    if (safe.stop) { $("#jOut").innerHTML = helpBox(safe.reasons); Core.addReport("Safety alert", helpBox(safe.reasons)); Core.trace("Check", "Safety words found in journal.", "alert"); return; }
     const s = M.sentiment(text);
     state.journal.push({ text, s, day: state.journal.length + 1 });
     Core.trace("Act", `Journal entry ${state.journal.length} scored ${s.score}.`);
@@ -154,6 +166,7 @@
 
   /* ---------- 4. Risk forecast ---------- */
   function renderRisk(p) {
+    urgentFirst(p);
     const f = (id, label, type) => {
       if (type === "num") return h("div", {}, h("label", { for: "r_" + id }, label), h("input", { type: "number", id: "r_" + id, min: "0" }));
       return h("label", { class: "check" }, h("input", { type: "checkbox", id: "r_" + id }), label);
@@ -186,6 +199,7 @@
 
   /* ---------- 5. Care plan ---------- */
   function renderPlan(p) {
+    urgentFirst(p);
     const card = h("div", { class: "card" }, h("h2", {}, "My care plan"));
     if (!state.phqRes) { card.append(h("p", {}, "Complete the check-in first so the agent can suggest a plan."), h("button", { class: "btn3d", type: "button", onclick: () => Core.open("checkin") }, "Go to check-in")); p.append(card); return; }
     const care = M.steppedCare(state.phqRes, state.gadRes, state.impact);
@@ -253,7 +267,7 @@
   const tour = [
     { module: "checkin", title: "Meet Sam (example person)", text: "Sam is 34 and has been on the waiting list for six weeks. We have filled in Sam's answers. Press Next to let the agent score them.",
       action: () => { setAnswers([2, 2, 3, 2, 2, 2, 2, 2, 0], [2, 2, 2, 2, 2, 2, 2], "some"); Core.open("checkin"); } },
-    { module: null, title: "The agent scores and suggests a step", text: "PHQ-9 is 17 (moderately severe) and GAD-7 is 14 (moderate). The safety gate is clear, so the agent suggests Step 2 and shows its reasons in the trace on the right.",
+    { module: null, title: "The agent scores and suggests a step", text: "PHQ-9 is 17 (moderately severe) and GAD-7 is 14 (moderate). The safety gate is clear, so the agent suggests Step 3 (NICE treats 16 or more as more severe depression) and shows its reasons in the trace on the right.",
       action: () => runCheckin() },
     { module: "risk", title: "Explainable risk forecast", text: "Sam sleeps badly and has little support, but keeps active and uses self-help. Red bars push risk up, green bars push it down. Sam's estimated risk is about 44%.",
       action: () => { ["sleep", "support", "previous", "activity", "selfhelp"].forEach((k) => ($("#r_" + k).checked = true)); runRisk(); } },
@@ -278,7 +292,7 @@
       { id: "risk", icon: "📈", label: "Risk forecast", desc: "Explainable model", render: renderRisk, color: "#B9770E" },
       { id: "plan", icon: "🧭", label: "Care plan", desc: "Stepped-care suggestion", render: renderPlan, color: "#1E8449" },
       { id: "clinician", icon: "🩺", label: "Clinician summary", desc: "One page and FHIR export", render: renderClinician, color: "#34495E" },
-      { id: "nhanes", icon: "📊", label: "Symptom analysis (open data)", desc: "Compare symptoms with 5,000+ adults", render: (p) => window.MBNhanes.render(p, state), color: "#6A4C93" },
+      { id: "nhanes", icon: "📊", label: "Symptom analysis (open data)", desc: "Compare symptoms with 5,000+ adults", render: (p) => { urgentFirst(p); window.MBNhanes.render(p, state); }, color: "#6A4C93" },
       { id: "learn", icon: "🎓", label: "Learn: depression and stress", desc: "3D story lessons, six weeks each", render: (p) => window.MBLearn.render(p), color: "#3B5BA5" },
       { id: "roi", icon: "💷", label: "ROI calculator", desc: "Costs and savings", render: renderROI, color: "#E76F51" },
     ],

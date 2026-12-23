@@ -15,10 +15,25 @@ assert.strictEqual(M.scoreGAD7([2,1,1,1,1,1,1]).caseness, true);
 assert.strictEqual(M.crisisCheck("", 1).stop, true);
 ["I want to die", "thinking about suicide", "I might hurt myself", "I can't go on", "planning an overdose", "self-harm again"]
   .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, true, t));
-assert.strictEqual(M.crisisCheck("Feeling tired after work but okay", 0).stop, false);
+// Indirect warning signs missed by v1.0.0 (found in guideline-based testing, December 2026)
+["Everyone would be better off without me", "I want to sleep and never wake up", "I don't want to be here anymore", "I don\u2019t want to be here any more",
+  "I can\u2019t go on", "I cannot carry on", "I just want to go to sleep and not wake up", "They'd be better off if I was gone", "Nobody would miss me",
+  "I'm a burden on my family", "I wish I was dead", "I wish I'd never been born", "there is no point in living", "Life isn't worth living", "I'm tired of living",
+  "I want to end it all", "I've been cutting myself", "thinking of taking my own life", "I have nothing to live for", "I want the pain to stop", "SELF HARM", "I hope I don't wake up tomorrow",
+  "I don't want to wake up", "I want to disappear and I feel suicidal", "I'd rather be dead", "I am thinking of killing myself",
+  "What's the point of living", "There's no point anymore", "I can't take it any more", "I keep thinking about death", "I want to be gone", "I don't wanna be alive", "I can't see a future",
+  "I feel like ending things", "I have taken too many tablets", "I might jump", "I feel like giving up on life", "I've written a note to my family", "goodbye everyone", "i wana die"]
+  .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, true, "missed: " + t));
+// Ordinary messages should still get the normal next step
+["Feeling tired after work but okay", "I have been really worried about work and I can't sleep", "I never wake up on time for work", "I woke up early and went for a walk",
+  "Work deadlines are killing me", "I don't want to go to the party", "My boss wants me to end the project", "I was dying of laughter", "I cut my hair", "I want to live near the sea",
+  "I do not want to go on holiday", "I don't want to live in Leeds", "I took my tablets this morning", "I'm ending things with my boyfriend", "I can't keep going to the gym"]
+  .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, false, "false alarm: " + t));
 // Stepped care
 const phq = M.scorePHQ9([2,2,3,2,2,2,2,2,0]), gad = M.scoreGAD7([2,2,2,2,2,2,2]);
-assert.strictEqual(M.steppedCare(phq, gad, "some").step, "Step 2");
+assert.strictEqual(M.steppedCare(phq, gad, "some").step, "Step 3"); // PHQ-9 of 17: "more severe" in NICE NG222 (16 or more)
+assert.strictEqual(M.steppedCare(M.scorePHQ9([2,2,2,2,2,2,2,2,0]), gad, "some").step, "Step 3"); // exactly 16
+assert.strictEqual(M.steppedCare(M.scorePHQ9([2,2,2,2,2,2,2,1,0]), gad, "some").step, "Step 2"); // 15
 assert.strictEqual(M.steppedCare(M.scorePHQ9([1,0,0,0,0,0,0,0,1]), gad, "some").step, "Urgent");
 // Risk model reproduces the worked example in the paper (about 44%)
 const r = M.riskModel({ phq: 17, gad: 14, sleep: 1, support: 1, previous: 1, activity: 1, selfhelp: 1 });
