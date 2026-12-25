@@ -88,9 +88,9 @@
     // direct
     /\b(kill|killing|unalive|unaliving) (myself|my self)\b/, /\b(end|ending|take|taking) my (own )?life\b/, /\bsuicid\w*/, /\bkms\b/,
     /\bend(ing)? (it all|everything)\b/, /\b(like|about|of) ending (it|things)\b(?! with)/, /\boverdos\w*/,
-    /\b(taken|took|take|swallow(ed)?) (all (of )?(my|the|these)|too many|a load of|loads of) (tablets|pills|medication|medicine|meds)\b/,
+    /\b(taken|took|take|taking|swallow(ed|ing)?) (all (of )?(my|the|these)|too many|a load of|loads of) (tablets|pills|medication|medicine|meds)\b/,
     /\b(want|wanted|wanting|wanna|wana|going|ready|like|rather) (to |too )?(just )?(die|be dead)\b/, /\b(think|thinking|thoughts|dream|dreaming) (about|of) (dying|death|being dead|jumping)\b/,
-    /\bmight (just )?jump\b/, /\bwish (that )?(i|id) (was |were |had |am )?(dead|never (been |was |were )?born)\b/, /\bwish i (could|would) (just )?(die|disappear)\b/, /\bbetter off dead\b/,
+    /\bmight (just )?jump\b/, /\bwish (that )?(i|id) (was |were |had |am )?(dead|never (been |was |were )?born)\b/, /\bwish(ing)? i (could|would) (just )?(die|disappear)\b/, /\bbetter off dead\b/,
     // self-harm
     /\b(hurt|hurting|harm|harming|cut|cutting|burn|burning) (myself|my self)\b/, /\bself ?harm\w*/,
     // feeling like a burden, or saying goodbye
@@ -99,7 +99,18 @@
     /\b(goodbye|bye) (to )?(everyone|everybody|my family)\b/, /\b(written|wrote|writing) (a|my) (goodbye |suicide |last |final )?(note|letter) (to|for) (my family|everyone|my (kids|children|wife|husband|partner|mum|dad|parents))\b/,
     // not wanting to wake up, exist or carry on
     /\b(dont want to|do not want to|hope i (never|dont|do not)|wish i (didnt|wouldnt|did not)|(sleep|asleep|bed) (and|to|then) (just )?(never|not)) (have to )?wake up\b/, /\bnever wake up( again| any ?more)?$/, /\bnever wake up (again|any ?more)\b/,
-    /\bsleep forever\b/, /\b(want|wanna|wana) (to )?(just )?(be gone|disappear)\b/,
+    /\bsleep forever\b/,
+    // added v1.0.2 after a wider phrase test: reasons to live, planning, not wanting to be here, goodbye notes
+    /\bno (real )?reason (for me )?to (live|be alive|be here|carry on|go on)\b/,
+    /\b(planning|planned|plan|planed) (how|when|where) (to|i will|ill|im going to) (do it|end it|die|go)\b/,
+    /\bwish (that )?i (wasnt|werent|was not|were not|wasn t) (here|alive|around)( any ?more)?\b/,
+    /\b(written|wrote|writing|left) (a |my )?(goodbye|suicide|last|final) (note|notes|letter|letters)\b/,
+    // added v1.0.2 after a held-out phrase test (written after the first fix, caught 10 of 20)
+    /\b(cant|cannot|can not|dont think i can) keep (living|going on)\b/, /\b(happier|better) if i (was|were|am) (dead|gone)\b/,
+    /\b(looking up|looked up|searching|searched|googling|googled|researching|researched) (ways|how) to (die|kill myself|end it|end my life)\b/,
+    /\bno way out\b/, /\b(given|gave|giving) away (all )?(my|all my) (things|stuff|belongings|possessions)\b/,
+    /\b(wont|will not) be (around|here) (much |for much )?(longer|for long)\b/, /\b(being )?dead would be (easier|better)\b/,
+    /\b(dont|do not) deserve to (live|be alive|be here)\b/, /\b(done|finished) with (life|living)\b/, /\b(want|wanna|wana) (to )?(just )?(be gone|disappear)\b/,
     /\b(dont|do not|didnt|did not|no longer|not) (really )?(want|wanting|wanna) (to )?(be here|be alive|exist|carry on|be around)\b/, /\b(dont|do not|no longer) (really )?(want|wanna) (to )?(live|go on)( (any ?more|like this|with this))?$/,
     /\b(dont|do not|no longer) (really )?(want|wanna) (to )?(live|go on) (any ?more|like this|with this|and|but|because|i)\b/,
     /\b(cant|cannot|can not) (go on|carry on|keep going$|keep going (any ?more|like this)|do this any ?more|take (it|this)( any ?more)?|take any ?more$)/,

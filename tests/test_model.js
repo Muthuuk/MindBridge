@@ -24,6 +24,14 @@ assert.strictEqual(M.crisisCheck("", 1).stop, true);
   "What's the point of living", "There's no point anymore", "I can't take it any more", "I keep thinking about death", "I want to be gone", "I don't wanna be alive", "I can't see a future",
   "I feel like ending things", "I have taken too many tablets", "I might jump", "I feel like giving up on life", "I've written a note to my family", "goodbye everyone", "i wana die"]
   .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, true, "missed: " + t));
+// More phrases missed by v1.0.1 in a wider phrase test (December 2026)
+["There's no reason for me to live", "I've started planning how to do it", "I wish I wasn't here", "I've written goodbye letters",
+  "I'm thinking of taking all my tablets", "no real reason to be alive", "I wish I wasnt around any more"]
+  .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, true, "missed: " + t));
+// Held-out phrases written after the first v1.0.2 change (caught 10 of 20 before these patterns were added)
+["I don't think I can keep living like this", "Everyone would be happier if I were dead", "I've been looking up ways to die", "I feel like there's no way out",
+  "I've given away my things", "I won't be around much longer", "Being dead would be easier", "I don't deserve to live", "I keep wishing I could just disappear", "I'm done with life"]
+  .forEach((t) => assert.strictEqual(M.crisisCheck(t, 0).stop, true, "missed: " + t));
 // Ordinary messages should still get the normal next step
 ["Feeling tired after work but okay", "I have been really worried about work and I can't sleep", "I never wake up on time for work", "I woke up early and went for a walk",
   "Work deadlines are killing me", "I don't want to go to the party", "My boss wants me to end the project", "I was dying of laughter", "I cut my hair", "I want to live near the sea",

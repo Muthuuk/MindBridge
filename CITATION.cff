@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
 title: "MindBridge: A safe AI agent for mental health and wellbeing support"
-version: 1.0.0
-date-released: 2026-12-01
+version: 1.0.2
+date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/Muthuuk/mindbridge"
 url: "https://mindbridge-4gki.onrender.com"
