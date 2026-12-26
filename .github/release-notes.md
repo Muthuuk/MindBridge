@@ -1,0 +1,2 @@
+# Crisis check safety fix
+The crisis check now recognises more indirect ways people describe suicidal thoughts, for example no reason to live, planning how to do it, goodbye notes, giving belongings away, not being around much longer and being done with life. These were found by guideline-based and held-out phrase testing in December 2026. Crisis contacts remain visible beside every message box, because no word list catches everything.
